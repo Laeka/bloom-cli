@@ -29,7 +29,7 @@ A blazing-fast, terminal-based RSS and Atom feed aggregator. Built specifically 
 ## 1. Clone and Install
 
 ```bash
-git clone https://github.com/yourusername/bloom-cli.git
+git clone https://github.com/Laeka/bloom-cli.git
 cd bloom-cli
 npm install
 ```
