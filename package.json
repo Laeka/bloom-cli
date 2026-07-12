@@ -1,0 +1,34 @@
+{
+  "name": "bloom-cli",
+  "version": "1.0.0",
+  "description": "best doctor of new amsterdam",
+  "main": "index.js",
+  "type": "module",
+  "bin": {
+    "bloom": "./dist/index.js"
+  },
+  "scripts": {
+    "start": "tsx ./src/index.ts",
+    "build": "rm -rf dist && esbuild src/index.ts --bundle --platform=node --format=esm --packages=external --banner:js=\"#!/usr/bin/env node\" --outfile=dist/index.js && chmod +x dist/index.js",
+    "generate": "drizzle-kit generate",
+    "migrate": "drizzle-kit migrate"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "drizzle-orm": "^0.45.2",
+    "esbuild": "^0.28.0",
+    "fast-xml-parser": "^5.8.0",
+    "node-notifier": "^10.0.1",
+    "undici-types": "^7.24.6"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
+    "@types/node": "^25.9.1",
+    "@types/node-notifier": "^8.0.5",
+    "drizzle-kit": "^0.31.10",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  },
+  "author": "laeka",
+  "license": "ISC"
+}
