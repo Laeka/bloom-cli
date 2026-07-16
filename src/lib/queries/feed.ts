@@ -44,3 +44,14 @@ export async function getNextFeedToFetch(): Promise<Feed | undefined> {
     .limit(1);
   return result;
 }
+
+export async function updateFeedCache(
+  feedId: string,
+  newEtag: string | null,
+  newLastModified: string | null,
+): Promise<void> {
+  await db
+    .update(feeds)
+    .set({ etag: newEtag, lastModified: newLastModified })
+    .where(eq(feeds.id, feedId));
+}

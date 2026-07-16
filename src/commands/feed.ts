@@ -5,7 +5,9 @@ import {
   getFeeds,
 } from "src/lib/queries/feed";
 import { Feed } from "src/lib/db/schema-types";
-import { parseDuration, scrapeFeeds } from "src/aggregate";
+import { scrapeFeeds } from "src/aggregate";
+import { parseDuration } from "src/utils/parse";
+import { assertExists } from "src/utils/assert";
 
 function printFeed(feed: Feed) {
   console.log(`Feed name:  ${feed.name}`);
@@ -24,9 +26,7 @@ export async function handlerFetchFeed(
     throw new Error(`The ${cmdName} command expects the time`);
   }
   const timeBetweenRequests = parseDuration(args[0]);
-  if (!timeBetweenRequests) {
-    throw new Error("Invalid time");
-  }
+  assertExists(timeBetweenRequests, "Invalid time");
   console.log(`Colecting feeds every ${args[0]}`);
   scrapeFeeds().catch(handleError);
 
@@ -71,6 +71,7 @@ export async function handlerGetFeeds(
     throw new Error(`The ${cmdName} command expects exactly zero arguments`);
   }
   const feeds = await getFeeds();
+  assertExists(feeds, "Not feeds founds, try adding one first");
 
   for (const feed of feeds) {
     console.log(`* ${feed.name} - ${feed.url} - ${feed.name}`);
@@ -85,9 +86,7 @@ export async function handlerDeleteFeed(
     throw new Error(`The ${cmdName} command expects exactly the feed name`);
   }
   const feed = await getFeedByName(args[0]);
-  if (!feed) {
-    throw new Error("feed invalid");
-  }
+  assertExists(feed, "feed invalid");
   await deleteFeed(feed.id);
   console.log("Feed deleted");
 }

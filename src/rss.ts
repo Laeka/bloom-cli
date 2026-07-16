@@ -6,14 +6,21 @@ type RSSItem = {
   description: string;
   pubDate: string;
 };
-type RSSFeed = {
-  channel: {
-    title: string;
-    link: string;
-    description: string;
-    item: RSSItem[];
-  };
-};
+type RSSFeed =
+  | {
+      isUnmodified: true;
+    }
+  | {
+      isUnmodified: false;
+      channel: {
+        title: string;
+        link: string;
+        description: string;
+        item: RSSItem[];
+      };
+      newEtag: string | null;
+      newLastModified: string | null;
+    };
 
 function extractLink(linkData: any): string {
   if (typeof linkData === "string") return linkData;
@@ -25,13 +32,28 @@ function extractLink(linkData: any): string {
   return "";
 }
 
-export async function fetchFeed(feedUrl: string): Promise<RSSFeed> {
-  const response = await fetch(feedUrl, {
-    method: "GET",
-    headers: {
-      "User-Agent": "bloom",
-    },
-  });
+export async function fetchFeed(
+  feedUrl: string,
+  etag: string | null,
+  lastModified: string | null,
+): Promise<RSSFeed> {
+  const headers: HeadersInit = {
+    "User-Agent": "bloom",
+  };
+  if (etag) headers["If-None-Match"] = etag;
+  if (lastModified) headers["If-Modified-Since"] = lastModified;
+
+  const response = await fetch(feedUrl, { headers });
+  if (response.status === 304) {
+    return { isUnmodified: true };
+  }
+
+  if (!response.ok) {
+    throw new Error(`HTTP error! status: ${response.status}`);
+  }
+
+  const newEtag = response.headers.get("etag");
+  const newLastModified = response.headers.get("last-modified");
   const respText = await response.text();
   const parse = new XMLParser({
     processEntities: false,
@@ -94,11 +116,14 @@ export async function fetchFeed(feedUrl: string): Promise<RSSFeed> {
   }
 
   return {
+    isUnmodified: false,
     channel: {
       title,
       link,
       description,
       item: items,
     },
+    newEtag,
+    newLastModified,
   };
 }

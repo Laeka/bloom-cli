@@ -1,5 +1,6 @@
 import { getFeedByName } from "src/lib/queries/feed";
 import { getPosts } from "src/lib/queries/post";
+import { assertExists } from "src/utils/assert";
 
 export async function handlerBrowse(cmdName: string, ...args: string[]) {
   if (args.length > 2) {
@@ -25,9 +26,7 @@ export async function handlerBrowse(cmdName: string, ...args: string[]) {
 
   if (feedName) {
     const feed = await getFeedByName(feedName);
-    if (!feed) {
-      throw new Error(`No feed with that name was found '${feedName}'.`);
-    }
+    assertExists(feed, `No feed with that name was found '${feedName}'.`);
     feedId = feed.id;
   }
 

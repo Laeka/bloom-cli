@@ -7,6 +7,8 @@ export const feeds = sqliteTable("feeds", {
   name: text("name").notNull(),
   url: text("url").notNull().unique(),
   lastFetchedAt: integer("last_fetched_at", { mode: "timestamp" }),
+  etag: text("etag"),
+  lastModified: text("last_modified"),
   createdAt: integer("created_at", { mode: "timestamp" }).$defaultFn(
     () => new Date(),
   ),
